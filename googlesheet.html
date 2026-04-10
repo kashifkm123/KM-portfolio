@@ -1,0 +1,792 @@
+
+
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuratore Pratiche Energetiche</title>
+    <style>
+        .step-container {
+            display: none;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        .progress-bar-fill {
+            transition: width 0.3s ease;
+        }
+
+        .missing-field {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            margin-top: 0.25rem;
+            transition: all 0.2s;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .intervention-window {
+            border-left: 4px solid #3b82f6;
+            background-color: #f8fafc;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background-color: #f3f4f6;
+            color: #374151;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Modal Styles */
+        #confirmModal {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        :root {
+            --color-blue-600: #2563eb;
+            --color-blue-700: #1d4ed8;
+            --color-blue-800: #1e40af;
+            --color-gray-50: #f9fafb;
+            --color-gray-100: #f3f4f6;
+            --color-gray-200: #e5e7eb;
+            --color-gray-300: #d1d5db;
+            --color-gray-400: #9ca3af;
+            --color-gray-500: #6b7280;
+            --color-gray-600: #4b5563;
+            --color-gray-700: #374151;
+            --color-gray-900: #111827;
+        }
+
+        .bg-blue-600 { background-color: var(--color-blue-600); }
+        .bg-blue-800 { background-color: var(--color-blue-800); }
+        .bg-gray-50 { background-color: var(--color-gray-50); }
+        .bg-gray-100 { background-color: var(--color-gray-100); }
+        .bg-gray-200 { background-color: var(--color-gray-200); }
+        .bg-white { background-color: #ffffff; }
+
+        .text-blue-600 { color: var(--color-blue-600); }
+        .text-blue-800 { color: var(--color-blue-800); }
+        .text-gray-400 { color: var(--color-gray-400); }
+        .text-gray-500 { color: var(--color-gray-500); }
+        .text-gray-600 { color: var(--color-gray-600); }
+        .text-gray-700 { color: var(--color-gray-700); }
+        .text-gray-900 { color: var(--color-gray-900); }
+        .text-white { color: #ffffff; }
+
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 500; }
+        .italic { font-style: italic; }
+
+        .bg-gray-100.opacity-60 { opacity: 0.6; }
+        .opacity-60 { opacity: 0.6; }
+        .cursor-pointer { cursor: pointer; }
+
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pt-4 { padding-top: 1rem; }
+        .pb-1 { padding-bottom: 0.25rem; }
+        .pb-4 { padding-bottom: 1rem; }
+        .pb-20 { padding-bottom: 5rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .ml-3 { margin-left: 0.75rem; }
+        .ml-5 { margin-left: 1.25rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+
+        .min-h-screen { min-height: 100vh; }
+        .max-w-3xl { max-width: 48rem; }
+        .max-w-sm { max-width: 24rem; }
+        .w-full { width: 100%; }
+        .w-5 { width: 1.25rem; }
+        .h-2.5 { height: 0.625rem; }
+        .h-5 { height: 1.25rem; }
+
+        .rounded-full { border-radius: 9999px; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+
+        .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.5); }
+
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .gap-3 { gap: 0.75rem; }
+
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+        .list-disc { list-style-type: disc; padding-left: 1rem; }
+        .space-y-4 > :not(:first-child) { margin-top: 1rem; }
+
+        .hidden { display: none !important; }
+        .fixed { position: fixed; }
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-10 { z-index: 10; }
+        .z-50 { z-index: 50; }
+
+        .border { border-width: 1px; border-style: solid; border-color: var(--color-gray-300); }
+        .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+        .border-t { border-top-width: 1px; border-top-style: solid; }
+        .border-gray-200 { border-color: var(--color-gray-200); }
+        .border-blue-300 { border-color: #93c5fd; }
+
+        .hover\:bg-gray-200:hover { background-color: var(--color-gray-200); }
+        .hover\:bg-blue-700:hover { background-color: var(--color-blue-700); }
+        .hover\:border-blue-300:hover { border-color: #93c5fd; }
+
+        .text-gray-700.cursor-pointer { cursor: pointer; }
+        .text-gray-700 { color: var(--color-gray-700); }
+
+        .progress-bar-fill { transition: width 0.3s ease; }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen pb-20">
+
+    <!-- Modal per conferma proseguimento -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Dati incompleti</h3>
+            <p class="text-gray-600 text-sm mb-6">Non hai compilato tutti i campi obbligatori di questa sezione. Vuoi
+                proseguire comunque lasciandoli segnalati?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Rimani
+                    qui</button>
+                <button id="confirmProceedBtn"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">Prosegui
+                    comunque</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <!-- Progress Bar Header -->
+        <div class="sticky top-0 bg-gray-50 pt-2 pb-4 z-10 border-b border-gray-200 mb-6">
+            <div class="flex justify-between items-end mb-2">
+                <h1 class="text-xl font-bold text-gray-900">Nuova Pratica</h1>
+                <span id="progress-text" class="text-sm font-medium text-blue-600">0% completato</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="progress-bar-fill bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <form id="quizForm" onsubmit="event.preventDefault();" enctype="multipart/form-data">
+
+            <!-- SEZIONE 1: RICHIEDENTE -->
+            <div id="step-1" class="step-container active">
+                <div id="error-step-1" class="alert-error hidden mb-4">
+                    <p class="font-bold text-sm">Campi non ancora compilati in questa sezione:</p>
+                    <ul class="list-disc ml-5 text-xs mt-1" id="list-error-1"></ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-lg font-bold mb-4">1. Tipo di Richiedente</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label>Soggetto</label>
+                            <select id="tipoRichiedente" onchange="toggleRichiedenteFields()" data-name="Soggetto">
+                                <option value="">Seleziona...</option>
+                                <option value="impresa">Impresa</option>
+                                <option value="privato">Privato</option>
+                            </select>
+                        </div>
+
+                        <!-- Campi Impresa -->
+                        <div id="campiImpresa" class="hidden space-y-4 pt-4 border-t">
+                            <div>
+                                <label>Carica Visura Catastale</label>
+                                <input type="file" id="visuraCatastale" data-name="Visura Catastale">
+                            </div>
+                            <div>
+                                <label>Carica Visura Camerale</label>
+                                <input type="file" id="visuraCamerale" data-name="Visura Camerale">
+                            </div>
+                            <div>
+                                <label>Dimensione Impresa</label>
+                                <select id="dimensioneImpresa" data-name="Dimensione Impresa">
+                                    <option value="">Seleziona...</option>
+                                    <option value="piccola">Piccola</option>
+                                    <option value="media">Media</option>
+                                    <option value="grande">Grande</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Campi Privato -->
+                        <div id="campiPrivato" class="hidden space-y-4 pt-4 border-t">
+                            <div>
+                                <label>Carica Documento d'Identità (ID)</label>
+                                <input type="file" id="documentoID" data-name="Documento d'Identità">
+                            </div>
+                            <div>
+                                <label>Indirizzo Edificio</label>
+                                <input type="text" id="indirizzoEdificio" placeholder="Via, Civico, Città"
+                                    data-name="Indirizzo Edificio">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="validateAndNavigate(2)" class="btn-primary">Avanti</button>
+                </div>
+            </div>
+
+            <!-- SEZIONE 2: INTERVENTI -->
+            <div id="step-2" class="step-container">
+                <div id="error-step-2" class="alert-error hidden mb-4">
+                    <p class="font-bold text-sm">Dati mancanti negli interventi selezionati:</p>
+                    <ul class="list-disc ml-5 text-xs mt-1" id="list-error-2"></ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-lg font-bold mb-4">2. Selezione Interventi</h2>
+                    <p class="text-sm text-gray-500 mb-4">Seleziona uno o più interventi. Puoi proseguire anche se non
+                        hai tutti i dati sottomano.</p>
+
+                    <div class="grid grid-cols-1 gap-3 mb-6" id="intervOptionList"></div>
+                </div>
+
+                <!-- Finestre Interventi -->
+                <div id="interventionDetails" class="space-y-4"></div>
+
+                <div class="flex justify-between mt-6">
+                    <button type="button" onclick="navigate(1)" class="btn-secondary">Indietro</button>
+                    <button type="button" onclick="validateAndNavigate(3)" class="btn-primary">Avanti</button>
+                </div>
+            </div>
+
+            <!-- SEZIONE 3: INCENTIVO -->
+            <div id="step-3" class="step-container">
+                <div id="error-step-3" class="alert-error hidden mb-4">
+                    <p class="font-bold text-sm">Informazioni mancanti prima dell'invio finale:</p>
+                    <ul class="list-disc ml-5 text-xs mt-1" id="list-error-3"></ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-lg font-bold mb-4">3. Tipo di Incentivo Applicabile</h2>
+                    <div class="space-y-4">
+                        <select id="tipoIncentivo" data-name="Tipo di Incentivo">
+                            <option value="">Seleziona...</option>
+                            <option value="conto_termico">Conto Termico 3.0</option>
+                            <option value="parco_agrisolare">Parco Agrisolare</option>
+                            <option value="pn_ric_ftv">PN RIC FTV</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-6">
+                    <button type="button" onclick="navigate(2)" class="btn-secondary">Indietro</button>
+                    <button type="button" id="btnSubmit" onclick="finalSubmit()" class="btn-primary">Invia
+                        Pratica</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Template per i dettagli interventi -->
+    <div id="templates" class="hidden">
+        <!-- 2.A POMPA DI CALORE -->
+        <div id="tpl-pdc" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Pompa di Calore</h3>
+            <div class="space-y-4">
+                <div><label>Foto Etichetta Generatore (o manuale)</label><input type="file" class="f-pdc-foto"
+                        data-name="Foto Etichetta PDC"><textarea placeholder="Dati manuali (Marca, Modello, Potenza kW)"
+                        class="f-pdc-manuale mt-2" data-name="Dati Manuali PDC"></textarea></div>
+                <div><label>Tipo di generatore da sostituire</label><select class="f-pdc-tipo"
+                        data-name="Tipo Generatore">
+                        <option value="">Scegli...</option>
+                        <option value="vrf">VRF</option>
+                        <option value="idronico">Idronico</option>
+                        <option value="gas">Caldaia Gas Naturale</option>
+                        <option value="altro">Altro</option>
+                    </select></div>
+                <div><label>Tipo di esigenza</label><select class="f-pdc-esigenza" data-name="Esigenza PDC">
+                        <option value="">Scegli...</option>
+                        <option value="risc">Riscaldamento</option>
+                        <option value="acs">ACS</option>
+                        <option value="entrambi">Riscaldamento + ACS</option>
+                    </select></div>
+                <div><label>Foto Terminali Emissione</label><input type="file" class="f-pdc-terminali-foto"
+                        data-name="Foto Terminali PDC"></div>
+                <div><label>Numero totale terminali?</label><input type="number" class="f-pdc-n-tot"
+                        data-name="NTerminali Totali"></div>
+                <div><label>Quali terminali sono da sostituire?</label><input type="text" class="f-pdc-sost-descr"
+                        data-name="Terminali da Sostituire"></div>
+                <div><label>Terminali preferiti per sostituzione?</label><input type="text" class="f-pdc-pref"
+                        data-name="Terminali Preferiti"></div>
+                <div><label>Numero bagni?</label><input type="number" class="f-pdc-bagni" data-name="NBagni"></div>
+                <div><label>Numero livelli struttura?</label><input type="number" class="f-pdc-livelli"
+                        data-name="NLivelli"></div>
+                <div><label>Numero ambienti?</label><input type="number" class="f-pdc-ambienti" data-name="NAmbienti">
+                </div>
+                <div><label>Situazione generatori attuali</label><select class="f-pdc-posizione"
+                        data-name="Situazione Generatori">
+                        <option value="">Scegli...</option>
+                        <option value="singole">Zone/Livelli singoli</option>
+                        <option value="centrale">Centrale Termica Unica</option>
+                    </select></div>
+                <div><label>Spazio esterno per nuovi generatori?</label><select class="f-pdc-spazio"
+                        data-name="Spazio Esterno">
+                        <option value="">Scegli...</option>
+                        <option value="si">Sì</option>
+                        <option value="no">No</option>
+                    </select></div>
+            </div>
+        </div>
+
+        <div id="tpl-solare" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Solare Termico</h3>
+            <div class="space-y-4">
+                <div><label>Sono già presenti solari?</label><select class="f-sol-pres" data-name="Presenza Solari">
+                        <option value="">Scegli...</option>
+                        <option value="si">Sì</option>
+                        <option value="no">No</option>
+                    </select></div>
+                <div><label>Tipo circolazione</label><select class="f-sol-circ" data-name="Tipo Circolazione">
+                        <option value="n">Naturale</option>
+                        <option value="f">Forzata</option>
+                    </select></div>
+                <div><label>Sono da sostituire?</label><select class="f-sol-sost" data-name="Sostituzione Solari">
+                        <option value="si">Sì</option>
+                        <option value="no">No</option>
+                    </select></div>
+                <div><label>Capacità serbatoi attuale</label><input type="text" class="f-sol-cap"
+                        data-name="Capacità Serbatoi"></div>
+                <div><label>Serbatoi da sostituire?</label><select class="f-sol-sost-serb"
+                        data-name="Sostituzione Serbatoi">
+                        <option value="si">Sì</option>
+                        <option value="no">No</option>
+                    </select></div>
+                <div><label>Nuova capacità</label><select class="f-sol-nuova-cap" data-name="Nuova Capacità">
+                        <option value="uguale">Uguale</option>
+                        <option value="maggiore">Maggiore</option>
+                    </select></div>
+            </div>
+        </div>
+
+        <div id="tpl-scaldacqua" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Scaldacqua</h3>
+            <div class="space-y-4">
+                <div><label>Presenti?</label><select class="f-sca-pres" data-name="Presenti Scaldacqua">
+                        <option value="si">Sì</option>
+                        <option value="no">No</option>
+                    </select></div>
+                <div><label>Foto attuali</label><input type="file" class="f-sca-foto" data-name="Foto Scaldacqua"></div>
+                <div><label>Quanti da sostituire?</label><input type="number" class="f-sca-quantita"
+                        data-name="Quantità Scaldacqua"></div>
+            </div>
+        </div>
+
+        <div id="tpl-illuminazione" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Illuminazione</h3>
+            <div class="space-y-4">
+                <div><label>Metri quadri struttura?</label><input type="number" class="f-ill-mq"
+                        data-name="MQ Struttura (Illum)"></div>
+                <div><label>Numero corpi da installare/sostituire?</label><input type="number" class="f-ill-corpi"
+                        data-name="N. Corpi Illuminanti"></div>
+                <div><label>Potenza corpi da sostituire?</label><input type="text" class="f-ill-pot"
+                        data-name="Potenza Corpi"></div>
+            </div>
+        </div>
+
+        <div id="tpl-cappotto" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Cappotto Termico</h3>
+            <div class="space-y-4">
+                <div><label>Tipo isolamento</label><select class="f-cap-tipo" data-name="Tipo Cappotto">
+                        <option value="">Scegli...</option>
+                        <option value="verticale">Verticale</option>
+                        <option value="orizzontale">Orizzontale</option>
+                        <option value="entrambi">Entrambi</option>
+                    </select></div>
+                <div><label>Superficie mq</label><input type="number" class="f-cap-mq" data-name="Superficie Cappotto">
+                </div>
+            </div>
+        </div>
+
+        <div id="tpl-bacs" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli BACS</h3>
+            <div class="space-y-4">
+                <div><label>Tipologia BACS</label><select class="f-bacs-tipo" onchange="toggleBacsDetail(this)"
+                        data-name="Tipo BACS">
+                        <option value="">Scegli...</option>
+                        <option value="riscaldamento">Riscaldamento</option>
+                        <option value="camere">Accesso Camere</option>
+                        <option value="illuminazione">Illuminazione</option>
+                    </select></div>
+                <div class="f-bacs-extra hidden space-y-4 border-t pt-4">
+                    <div><label>Termostati presenti?</label><select class="f-bacs-term" data-name="Presenza Termostati">
+                            <option value="si">Sì</option>
+                            <option value="no">No</option>
+                        </select></div>
+                    <div><label>N. Termostati o Camere</label><input type="number" class="f-bacs-num"
+                            data-name="N. Unità BACS"></div>
+                    <div><label>Grandezza media spazio (mq)</label><input type="number" class="f-bacs-mq-m"
+                            data-name="MQ Medi BACS"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tpl-infissi" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Infissi</h3>
+            <div class="space-y-4">
+                <div><label>Preventivo (fornitura e posa)</label><input type="file" class="f-inf-prev"
+                        data-name="Preventivo Infissi"></div>
+                <div><label>Superficie mq</label><input type="number" class="f-inf-mq" data-name="MQ Infissi"></div>
+                <div><label>Design delle porte</label><input type="text" class="f-inf-design" data-name="Design Porte">
+                </div>
+            </div>
+        </div>
+
+        <div id="tpl-schermature" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Schermature</h3>
+            <div class="space-y-4">
+                <div><label>Preventivo (misure, fornitura e posa)</label><input type="file" class="f-sch-prev"
+                        data-name="Preventivo Schermature"></div>
+            </div>
+        </div>
+
+        <div id="tpl-colonnine" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Colonnine</h3>
+            <div class="space-y-4">
+                <div><label>Numero colonnine</label><input type="number" class="f-col-num" data-name="N. Colonnine">
+                </div>
+                <div><label>Potenza (7-22kW)</label><input type="number" min="7" max="22" class="f-col-pot"
+                        data-name="Potenza Colonnine"></div>
+            </div>
+        </div>
+
+        <div id="tpl-fotovoltaico" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Fotovoltaico</h3>
+            <div class="space-y-4">
+                <div><label>MQ disponibili</label><input type="number" class="f-fv-mq" data-name="MQ Fotovoltaico">
+                </div>
+                <div><label>Consumi elettrici e Gas (file)</label><input type="file" class="f-fv-cons"
+                        data-name="File Consumi FV"></div>
+            </div>
+        </div>
+
+        <div id="tpl-accumulo" class="card intervention-window">
+            <h3 class="font-bold text-blue-800 mb-3 border-b pb-1">Dettagli Accumulo</h3>
+            <div class="space-y-4">
+                <div><label>Quantitativo (kW)</label><input type="number" class="f-acc-kw"
+                        data-name="Quantità Accumulo"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const interventiData = {
+            pdc: { label: "Pompa di calore", tpl: "tpl-pdc", dep: false },
+            solare: { label: "Solare termico", tpl: "tpl-solare", dep: false },
+            scaldacqua: { label: "Scaldacqua", tpl: "tpl-scaldacqua", dep: false },
+            illuminazione: { label: "Illuminazione", tpl: "tpl-illuminazione", dep: "pdc" },
+            cappotto: { label: "Cappotto", tpl: "tpl-cappotto", dep: "pdc" },
+            bacs: { label: "BACS", tpl: "tpl-bacs", dep: false },
+            infissi: { label: "Infissi", tpl: "tpl-infissi", dep: "pdc" },
+            schermature: { label: "Schermature", tpl: "tpl-schermature", dep: "pdc" },
+            colonnine: { label: "Colonnine", tpl: "tpl-colonnine", dep: false },
+            fotovoltaico: { label: "Fotovoltaico", tpl: "tpl-fotovoltaico", dep: false },
+            accumulo: { label: "Accumulo", tpl: "tpl-accumulo", dep: false }
+        };
+
+        const selectedInterventions = new Set();
+        let currentStep = 1;
+
+        function init() {
+            renderInterventionOptions();
+            updateProgress();
+            document.getElementById('quizForm').addEventListener('input', () => { checkErrorsSilently(); updateProgress(); });
+            document.getElementById('quizForm').addEventListener('change', () => { checkErrorsSilently(); updateProgress(); });
+        }
+
+        function toggleRichiedenteFields() {
+            const tipo = document.getElementById('tipoRichiedente').value;
+            document.getElementById('campiImpresa').classList.toggle('hidden', tipo !== 'impresa');
+            document.getElementById('campiPrivato').classList.toggle('hidden', tipo !== 'privato');
+            checkErrorsSilently();
+            updateProgress();
+        }
+
+        function renderInterventionOptions() {
+            const container = document.getElementById('intervOptionList');
+            const hasPdc = selectedInterventions.has('pdc');
+            container.innerHTML = '';
+            Object.entries(interventiData).forEach(([key, data]) => {
+                const isDisabled = data.dep && !hasPdc;
+                const isChecked = selectedInterventions.has(key);
+                const div = document.createElement('div');
+                div.className = `flex items-center p-3 rounded-lg border ${isDisabled ? 'bg-gray-100 opacity-60' : 'bg-white cursor-pointer hover:border-blue-300'}`;
+                div.innerHTML = `<input type="checkbox" id="check-${key}" data-name="Interventi" value="${data.label}" ${isChecked ? 'checked' : ''} ${isDisabled ? 'disabled' : ''} onchange="toggleIntervention('${key}')" class="w-5 h-5 text-blue-600"><label for="check-${key}" class="ml-3 font-medium ${isDisabled ? 'text-gray-400' : 'text-gray-700 cursor-pointer'}">${data.label} ${isDisabled ? '<span class="text-xs italic">(Richiede PDC)</span>' : ''}</label>`;
+                if (!isDisabled) div.onclick = (e) => { if (e.target.tagName !== 'INPUT') { const cb = div.querySelector('input'); cb.checked = !cb.checked; toggleIntervention(key); } };
+                container.appendChild(div);
+            });
+        }
+
+        function toggleIntervention(key) {
+            const cb = document.getElementById(`check-${key}`);
+            if (cb.checked) selectedInterventions.add(key);
+            else { selectedInterventions.delete(key); if (key === 'pdc') { Object.entries(interventiData).forEach(([k, d]) => { if (d.dep === 'pdc') selectedInterventions.delete(k); }); } }
+            renderInterventionOptions();
+            renderInterventionDetails();
+            checkErrorsSilently();
+            updateProgress();
+        }
+
+        function renderInterventionDetails() {
+            const container = document.getElementById('interventionDetails');
+            container.innerHTML = '';
+            selectedInterventions.forEach(key => {
+                const content = document.getElementById(interventiData[key].tpl).cloneNode(true);
+                content.classList.remove('hidden'); content.removeAttribute('id'); content.dataset.intervention = key;
+                container.appendChild(content);
+            });
+        }
+
+        function toggleBacsDetail(select) {
+            const extra = select.parentElement.parentElement.querySelector('.f-bacs-extra');
+            extra.classList.toggle('hidden', select.value !== 'riscaldamento');
+            updateProgress();
+        }
+
+        function checkErrorsSilently() {
+            const errors = getErrorsForCurrentStep();
+            document.querySelectorAll('.missing-field').forEach(el => el.classList.remove('missing-field'));
+
+            if (errors.length > 0) {
+                const errorBox = document.getElementById(`error-step-${currentStep}`);
+                const list = document.getElementById(`list-error-${currentStep}`);
+                list.innerHTML = '';
+                errors.forEach(err => {
+                    if (err.el) err.el.classList.add('missing-field');
+                    const li = document.createElement('li'); li.innerText = err.msg;
+                    list.appendChild(li);
+                });
+                errorBox.classList.remove('hidden');
+            } else {
+                document.getElementById(`error-step-${currentStep}`).classList.add('hidden');
+            }
+        }
+
+        function navigate(step) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            currentStep = step;
+            window.scrollTo(0, 0);
+            checkErrorsSilently();
+            updateProgress();
+        }
+
+        function validateAndNavigate(targetStep) {
+            const errors = getErrorsForCurrentStep();
+            if (errors.length > 0) {
+                // Apre la finestra di conferma se mancano dati
+                openModal(targetStep);
+            } else {
+                navigate(targetStep);
+            }
+        }
+
+        function openModal(targetStep) {
+            const modal = document.getElementById('confirmModal');
+            const confirmBtn = document.getElementById('confirmProceedBtn');
+            modal.classList.remove('hidden');
+
+            confirmBtn.onclick = () => {
+                closeModal();
+                navigate(targetStep);
+            };
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        function getErrorsForCurrentStep() {
+            const errors = [];
+            if (currentStep === 1) {
+                const tipo = document.getElementById('tipoRichiedente');
+                if (!tipo.value) { errors.push({ el: tipo, msg: "Soggetto" }); }
+                else if (tipo.value === 'impresa') {
+                    const v1 = document.getElementById('visuraCatastale'); if (!v1.value) errors.push({ el: v1, msg: "Visura Catastale" });
+                    const v2 = document.getElementById('visuraCamerale'); if (!v2.value) errors.push({ el: v2, msg: "Visura Camerale" });
+                    const dim = document.getElementById('dimensioneImpresa'); if (!dim.value) errors.push({ el: dim, msg: "Dimensione Impresa" });
+                } else {
+                    const id = document.getElementById('documentoID'); if (!id.value) errors.push({ el: id, msg: "Documento dIdentità" });
+                    const ind = document.getElementById('indirizzoEdificio'); if (!ind.value) errors.push({ el: ind, msg: "Indirizzo Edificio" });
+                }
+            } else if (currentStep === 2) {
+                if (selectedInterventions.size === 0) {
+                    errors.push({ el: null, msg: "Seleziona almeno un intervento" });
+                } else {
+                    selectedInterventions.forEach(key => {
+                        const panel = document.querySelector(`[data-intervention="${key}"]`);
+                        if (panel) {
+                            const inputs = panel.querySelectorAll('input, select, textarea');
+                            inputs.forEach(input => {
+                                if (input.closest('.hidden')) return;
+                                if (key === 'pdc' && (input.classList.contains('f-pdc-foto') || input.classList.contains('f-pdc-manuale'))) {
+                                    const photo = panel.querySelector('.f-pdc-foto').value;
+                                    const text = panel.querySelector('.f-pdc-manuale').value;
+                                    if (!photo && !text) errors.push({ el: input, msg: `Dati generatore (${interventiData[key].label})` });
+                                } else if (!input.value) {
+                                    errors.push({ el: input, msg: `${input.dataset.name || 'Campo'} (${interventiData[key].label})` });
+                                }
+                            });
+                        }
+                    });
+                }
+            } else if (currentStep === 3) {
+                const inc = document.getElementById('tipoIncentivo');
+                if (!inc.value) errors.push({ el: inc, msg: "Tipo di Incentivo" });
+            }
+            return errors;
+        }
+
+        function updateProgress() {
+            const totalSteps = 3;
+            let stepProg = (currentStep - 1) / totalSteps;
+            const fields = document.querySelectorAll('.active input:not([type="checkbox"]), .active select, .active textarea');
+            const visible = Array.from(fields).filter(f => !f.closest('.hidden'));
+            const filled = visible.filter(f => f.value !== "").length;
+            const pageProg = visible.length > 0 ? (filled / visible.length) * (1 / totalSteps) : 0;
+            const percentage = Math.round((stepProg + pageProg) * 100);
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = percentage + '% completato';
+        }
+
+
+
+
+        window.onload = init;
+    </script>
+    <script>
+        function prepareFormNames() {
+            const inputs = document.querySelectorAll('[data-name]')
+            inputs.forEach(el => {
+                const name = el.getAttribute('data-name')
+                if (name) {
+                    el.setAttribute('name', name)
+                }
+            })
+        }
+
+
+        async function finalSubmit() {
+            // 1. Assicurati che i nomi siano pronti
+            prepareFormNames();
+
+            // 2. Validazione
+            let allErrors = [];
+            for (let i = 1; i <= 3; i++) {
+                let tempStep = currentStep;
+                currentStep = i;
+                allErrors = allErrors.concat(getErrorsForCurrentStep());
+                currentStep = tempStep;
+            }
+
+            if (allErrors.length > 0) {
+                checkErrorsSilently();
+                alert("Attenzione: Ci sono campi obbligatori non ancora compilati.");
+                return;
+            }
+
+            // 3. Invio
+            const form = document.getElementById("quizForm");
+            const formData = new FormData(form);
+            const btn = document.getElementById("btnSubmit");
+
+            btn.disabled = true;
+            btn.innerText = "Invio in corso...";
+
+            try {
+                const response = await fetch("https://script.google.com/macros/s/AKfycbxxDoNyOo8h8hM21NfmRB_VGoEhmQB1RhD_sTcDWiWPwDvfw8KzdmiWikS1eKwEL2o08Q/exec", { // Inserisci il tuo URL corretto
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.result === "success") {
+                    alert("Pratica inviata con successo!");
+                    form.reset();
+                    navigate(1);
+                } else {
+                    throw new Error(data.error || "Errore sconosciuto");
+                }
+            } catch (error) {
+                console.error("Dettaglio errore:", error);
+                alert("Errore nell'invio della pratica: " + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Invia Pratica";
+            }
+        }    </script>
+</body>
+
+</html>
